@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SignLearn AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --card: #1c1c1c;
+    --border: #2a2a2a;
+    --accent: #e8f55e;
+    --accent2: #5ef5b0;
+    --text: #f0f0f0;
+    --muted: #888;
+    --danger: #f55e5e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    padding: 1.2rem 2.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--accent); font-style: italic; }
+  .tagline { font-size: 11px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 0;
+    padding: 1.5rem 2.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab {
+    padding: 0.7rem 1.5rem;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* MAIN */
+  main { padding: 2rem 2.5rem; max-width: 900px; margin: 0 auto; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* LEARN PANEL */
+  .learn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .sign-display {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 320px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sign-canvas {
+    width: 160px;
+    height: 160px;
+    position: relative;
+    margin-bottom: 1rem;
+  }
+
+  /* Hand SVG styles */
+  .hand-svg { width: 100%; height: 100%; }
+
+  .sign-letter {
+    font-family: 'Instrument Serif', serif;
+    font-size: 72px;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+    font-style: italic;
+  }
+  .sign-word {
+    font-size: 13px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+  }
+
+  .sign-nav {
+    display: flex;
+    gap: 0.8rem;
+    margin-top: 1.5rem;
+  }
+  .btn {
+    padding: 10px 20px;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-primary:hover { background: #d4e050; transform: translateY(-1px); }
+  .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-accent2 { background: var(--accent2); color: #000; }
+  .btn-accent2:hover { background: #4de0a0; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* AI TUTOR CARD */
+  .ai-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-height: 320px;
+  }
+  .ai-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ai-dot {
+    width: 7px; height: 7px;
+    background: var(--accent2);
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+  .ai-response {
+    flex: 1;
+    font-size: 13.5px;
+    line-height: 1.8;
+    color: var(--text);
+    overflow-y: auto;
+  }
+  .ai-response.loading { color: var(--muted); font-style: italic; }
+
+  .ai-input-row {
+    display: flex;
+    gap: 8px;
+  }
+  .ai-input {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .ai-input:focus { border-color: var(--accent); }
+  .ai-input::placeholder { color: var(--muted); }
+
+  /* ALPHABET GRID */
+  .alpha-section { margin-top: 1.5rem; }
+  .alpha-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  .alpha-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+    gap: 6px;
+  }
+  .alpha-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 6px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .alpha-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(232,245,94,0.08); }
+  .alpha-btn.active-letter { border-color: var(--accent); color: var(--accent); background: rgba(232,245,94,0.12); }
+
+  /* QUIZ PANEL */
+  .quiz-container {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+  .quiz-score {
+    font-family: 'Instrument Serif', serif;
+    font-size: 28px;
+    color: var(--accent);
+  }
+  .quiz-score span { font-size: 14px; color: var(--muted); font-family: 'Syne', sans-serif; }
+
+  .quiz-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 3rem 2rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+  .quiz-question {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+  }
+  .quiz-sign-display {
+    font-family: 'Instrument Serif', serif;
+    font-size: 100px;
+    color: var(--accent);
+    font-style: italic;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .quiz-hint { font-size: 12px; color: var(--muted); margin-bottom: 2rem; }
+
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .quiz-opt {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .quiz-opt.correct { border-color: var(--accent2); background: rgba(94,245,176,0.12); color: var(--accent2); }
+  .quiz-opt.wrong { border-color: var(--danger); background: rgba(245,94,94,0.1); color: var(--danger); }
+  .quiz-opt:disabled { cursor: not-allowed; }
+
+  .quiz-feedback {
+    margin-top: 1rem;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.good { background: rgba(94,245,176,0.08); border: 1px solid rgba(94,245,176,0.2); color: var(--accent2); }
+  .quiz-feedback.bad { background: rgba(245,94,94,0.08); border: 1px solid rgba(245,94,94,0.2); color: var(--danger); }
+
+  /* PRACTICE PANEL */
+  .practice-container { max-width: 680px; margin: 0 auto; }
+  .practice-input-big {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 1rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .practice-input-big:focus { border-color: var(--accent); }
+  .practice-input-big::placeholder { color: var(--muted); font-size: 15px; text-transform: none; letter-spacing: 0; font-weight: 400; }
+
+  .signs-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+    min-height: 100px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    align-items: center;
+  }
+  .sign-bubble {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    animation: pop 0.2s ease;
+  }
+  @keyframes pop { from{transform:scale(0.7);opacity:0} to{transform:scale(1);opacity:1} }
+  .sign-bubble-letter {
+    font-family: 'Instrument Serif', serif;
+    font-size: 42px;
+    color: var(--accent);
+    font-style: italic;
+    line-height: 1;
+  }
+  .sign-bubble-char {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .signs-empty { color: var(--muted); font-size: 13px; font-style: italic; }
+
+  .practice-ai-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+  }
+  .practice-ai-response {
+    font-size: 13.5px;
+    line-height: 1.8;
+    color: var(--text);
+    min-height: 60px;
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    background: var(--border);
+    border-radius: 99px;
+    height: 4px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    header { padding: 1rem 1.2rem; }
+    .tabs { padding: 1rem 1.2rem 0; }
+    main { padding: 1.5rem 1.2rem; }
+    .learn-grid { grid-template-columns: 1fr; }
+    .quiz-options { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Sign<span>Learn</span> AI</div>
+  <div class="tagline">Learn · Understand · Connect</div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('learn')">Learn Signs</button>
+  <button class="tab" onclick="switchTab('practice')">Word Practice</button>
+  <button class="tab" onclick="switchTab('quiz')">Quiz Me</button>
+</div>
+
+<main>
+
+  <!-- LEARN PANEL -->
+  <div class="panel active" id="panel-learn">
+    <div class="learn-grid">
+      <div class="sign-display">
+        <div class="sign-letter" id="learn-letter">A</div>
+        <div style="margin-bottom:1rem;">
+          <svg class="hand-svg" id="hand-svg" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+            <!-- Hand will be drawn by JS -->
+          </svg>
+        </div>
+        <div class="sign-word" id="learn-label">American Sign Language</div>
+        <div class="sign-nav">
+          <button class="btn btn-secondary" onclick="prevLetter()" id="btn-prev">← Prev</button>
+          <button class="btn btn-primary" onclick="nextLetter()" id="btn-next">Next →</button>
+          <button class="btn btn-accent2" onclick="explainCurrent()">Ask AI</button>
+        </div>
+      </div>
+
+      <div class="ai-card">
+        <div class="ai-label">
+          <div class="ai-dot"></div>
+          AI Sign Tutor
+        </div>
+        <div class="ai-response" id="ai-response">
+          Click <strong style="color:var(--accent)">Ask AI</strong> to get an explanation of the current sign — how to form your hand, what it means, and tips to remember it.
+        </div>
+        <div class="ai-input-row">
+          <input class="ai-input" id="ai-question" placeholder="Ask anything about sign language..." onkeydown="if(event.key==='Enter')askCustom()">
+          <button class="btn btn-primary" onclick="askCustom()">Ask →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="alpha-section">
+      <div class="alpha-title">Jump to any letter</div>
+      <div class="alpha-grid" id="alpha-grid"></div>
+    </div>
+  </div>
+
+  <!-- PRACTICE PANEL -->
+  <div class="panel" id="panel-practice">
+    <div class="practice-container">
+      <h2 style="font-family:'Instrument Serif',serif;font-size:28px;letter-spacing:-0.5px;margin-bottom:0.5rem;">
+        Word to Signs
+      </h2>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:1.5rem;line-height:1.7;">
+        Type any word or sentence below. See how it's spelled out in sign language, letter by letter. Then get an AI explanation of how to sign it fluently.
+      </p>
+      <input class="practice-input-big" id="practice-word" placeholder="Type a word or sentence..." oninput="renderWord()" maxlength="30">
+      <div class="signs-row" id="signs-row">
+        <span class="signs-empty">Your signs will appear here...</span>
+      </div>
+      <div class="practice-ai-box">
+        <div class="ai-label" style="margin-bottom:1rem;">
+          <div class="ai-dot"></div>
+          AI Signing Tips
+        </div>
+        <div class="practice-ai-response" id="practice-ai">
+          Type a word above to get AI tips on how to sign it naturally and fluently.
+        </div>
+        <div style="margin-top:1rem;">
+          <button class="btn btn-accent2" onclick="explainWord()">Explain this word in ASL →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ PANEL -->
+  <div class="panel" id="panel-quiz">
+    <div class="quiz-container">
+      <div class="quiz-header">
+        <div>
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;">Your Score</div>
+          <div class="quiz-score"><span id="quiz-correct">0</span> <span>correct</span></div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;">Question</div>
+          <div class="quiz-score"><span id="quiz-num">1</span> <span>of 26</span></div>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" id="quiz-progress" style="width:0%"></div>
+      </div>
+
+      <div class="quiz-card">
+        <div class="quiz-question">What letter does this sign represent?</div>
+        <div class="quiz-sign-display" id="quiz-letter-display">A</div>
+        <div class="quiz-hint" id="quiz-hint">Hand shape shown above</div>
+        <div class="quiz-options" id="quiz-options"></div>
+      </div>
+
+      <div class="quiz-feedback" id="quiz-feedback"></div>
+
+      <div style="display:flex;gap:1rem;margin-top:1rem;">
+        <button class="btn btn-primary" id="btn-next-q" onclick="nextQuestion()" style="display:none">Next Question →</button>
+        <button class="btn btn-secondary" onclick="resetQuiz()">Restart Quiz</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+// Hand shapes as SVG paths (simplified iconic representations)
+const handShapes = {
+  A: `<circle cx="80" cy="55" r="28" fill="none" stroke="#e8f55e" stroke-width="3"/>
+      <rect x="65" y="55" width="30" height="40" rx="8" fill="#e8f55e" opacity="0.15" stroke="#e8f55e" stroke-width="2"/>
+      <text x="80" y="48" text-anchor="middle" fill="#e8f55e" font-size="11" font-family="Syne" font-weight="700">closed fist</text>
+      <text x="80" y="105" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">thumb alongside</text>`,
+  B: `<rect x="60" y="30" width="12" height="45" rx="4" fill="#e8f55e" opacity="0.8"/>
+      <rect x="74" y="28" width="12" height="47" rx="4" fill="#e8f55e" opacity="0.8"/>
+      <rect x="88" y="30" width="12" height="45" rx="4" fill="#e8f55e" opacity="0.8"/>
+      <rect x="55" y="75" width="50" height="25" rx="8" fill="#e8f55e" opacity="0.4"/>
+      <text x="80" y="115" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">4 fingers up</text>`,
+  C: `<path d="M 105 45 A 35 35 0 1 0 105 110" fill="none" stroke="#e8f55e" stroke-width="12" stroke-linecap="round"/>
+      <text x="80" y="128" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">curved C shape</text>`,
+  D: `<circle cx="80" cy="55" r="22" fill="none" stroke="#e8f55e" stroke-width="3"/>
+      <rect x="70" y="30" width="12" height="30" rx="4" fill="#e8f55e" opacity="0.8"/>
+      <text x="80" y="100" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">index up, D loop</text>`,
+  E: `<rect x="58" y="45" width="14" height="12" rx="3" fill="#e8f55e" opacity="0.7"/>
+      <rect x="74" y="42" width="14" height="12" rx="3" fill="#e8f55e" opacity="0.7"/>
+      <rect x="90" y="45" width="14" height="12" rx="3" fill="#e8f55e" opacity="0.7"/>
+      <rect x="55" y="68" width="50" height="20" rx="6" fill="#e8f55e" opacity="0.4"/>
+      <text x="80" y="105" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">fingers curled</text>`,
+  F: `<circle cx="72" cy="75" r="14" fill="none" stroke="#e8f55e" stroke-width="3"/>
+      <rect x="80" y="35" width="10" height="35" rx="4" fill="#e8f55e" opacity="0.8"/>
+      <rect x="92" y="33" width="10" height="37" rx="4" fill="#e8f55e" opacity="0.8"/>
+      <text x="80" y="108" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">OK shape</text>`,
+  G: `<rect x="45" y="68" width="50" height="12" rx="4" fill="#e8f55e" opacity="0.8"/>
+      <rect x="45" y="62" width="18" height="12" rx="4" fill="#e8f55e" opacity="0.4"/>
+      <text x="80" y="105" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">pointing sideways</text>`,
+  H: `<rect x="50" y="68" width="60" height="11" rx="4" fill="#e8f55e" opacity="0.8"/>
+      <rect x="50" y="81" width="60" height="11" rx="4" fill="#e8f55e" opacity="0.7"/>
+      <text x="80" y="112" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">2 fingers sideways</text>`,
+  I: `<rect x="75" y="30" width="11" height="55" rx="4" fill="#e8f55e" opacity="0.8"/>
+      <rect x="58" y="75" width="45" height="18" rx="6" fill="#e8f55e" opacity="0.3"/>
+      <text x="80" y="110" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">pinky up</text>`,
+  J: `<rect x="80" y="30" width="11" height="45" rx="4" fill="#e8f55e" opacity="0.8"/>
+      <path d="M 91 75 Q 91 95 70 95" fill="none" stroke="#e8f55e" stroke-width="8" stroke-linecap="round"/>
+      <text x="75" y="118" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">J motion</text>`,
+  K: `<rect x="75" y="30" width="11" height="45" rx="4" fill="#e8f55e" opacity="0.8"/>
+      <rect x="60" y="48" width="40" height="10" rx="4" fill="#e8f55e" opacity="0.7" transform="rotate(-30 80 53)"/>
+      <rect x="60" y="58" width="40" height="10" rx="4" fill="#e8f55e" opacity="0.5" transform="rotate(20 80 63)"/>
+      <text x="80" y="112" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">peace + thumb</text>`,
+  L: `<rect x="72" y="30" width="12" height="55" rx="4" fill="#e8f55e" opacity="0.8"/>
+      <rect x="72" y="73" width="45" height="12" rx="4" fill="#e8f55e" opacity="0.8"/>
+      <text x="80" y="105" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">L shape</text>`,
+  M: `<rect x="58" y="58" width="12" height="12" rx="3" fill="#e8f55e" opacity="0.7"/>
+      <rect x="72" y="58" width="12" height="12" rx="3" fill="#e8f55e" opacity="0.7"/>
+      <rect x="86" y="58" width="12" height="12" rx="3" fill="#e8f55e" opacity="0.7"/>
+      <rect x="55" y="75" width="52" height="20" rx="6" fill="#e8f55e" opacity="0.4"/>
+      <text x="80" y="112" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">3 fingers tucked</text>`,
+  N: `<rect x="65" y="58" width="12" height="12" rx="3" fill="#e8f55e" opacity="0.7"/>
+      <rect x="79" y="58" width="12" height="12" rx="3" fill="#e8f55e" opacity="0.7"/>
+      <rect x="58" y="75" width="46" height="20" rx="6" fill="#e8f55e" opacity="0.4"/>
+      <text x="80" y="112" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">2 fingers tucked</text>`,
+  O: `<circle cx="80" cy="70" r="28" fill="none" stroke="#e8f55e" stroke-width="10" stroke-linecap="round"/>
+      <text x="80" y="118" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">O shape</text>`,
+  P: `<rect x="72" y="35" width="12" height="45" rx="4" fill="#e8f55e" opacity="0.8" transform="rotate(15 78 57)"/>
+      <rect x="55" y="72" width="30" height="12" rx="4" fill="#e8f55e" opacity="0.6"/>
+      <text x="80" y="108" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">K pointing down</text>`,
+  Q: `<rect x="72" y="35" width="12" height="45" rx="4" fill="#e8f55e" opacity="0.8" transform="rotate(0 78 57)"/>
+      <rect x="58" y="72" width="12" height="12" rx="4" fill="#e8f55e" opacity="0.6"/>
+      <text x="80" y="108" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">G pointing down</text>`,
+  R: `<rect x="70" y="30" width="12" height="50" rx="4" fill="#e8f55e" opacity="0.8"/>
+      <rect x="82" y="30" width="12" height="50" rx="4" fill="#e8f55e" opacity="0.7" transform="rotate(8 88 55)"/>
+      <text x="80" y="105" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">crossed fingers</text>`,
+  S: `<circle cx="80" cy="65" r="26" fill="none" stroke="#e8f55e" stroke-width="3"/>
+      <rect x="62" y="62" width="36" height="14" rx="4" fill="#e8f55e" opacity="0.3"/>
+      <text x="80" y="108" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">fist, thumb over</text>`,
+  T: `<rect x="74" y="58" width="12" height="12" rx="3" fill="#e8f55e" opacity="0.8"/>
+      <rect x="57" y="74" width="46" height="22" rx="6" fill="#e8f55e" opacity="0.4"/>
+      <text x="80" y="112" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">thumb between</text>`,
+  U: `<rect x="68" y="30" width="12" height="50" rx="4" fill="#e8f55e" opacity="0.8"/>
+      <rect x="82" y="30" width="12" height="50" rx="4" fill="#e8f55e" opacity="0.8"/>
+      <rect x="68" y="78" width="26" height="10" rx="4" fill="#e8f55e" opacity="0.4"/>
+      <text x="80" y="108" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">2 fingers together</text>`,
+  V: `<rect x="65" y="30" width="12" height="50" rx="4" fill="#e8f55e" opacity="0.8" transform="rotate(-12 71 55)"/>
+      <rect x="83" y="30" width="12" height="50" rx="4" fill="#e8f55e" opacity="0.8" transform="rotate(12 89 55)"/>
+      <text x="80" y="108" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">peace / V sign</text>`,
+  W: `<rect x="55" y="30" width="10" height="50" rx="4" fill="#e8f55e" opacity="0.8" transform="rotate(-8 60 55)"/>
+      <rect x="75" y="28" width="10" height="52" rx="4" fill="#e8f55e" opacity="0.8"/>
+      <rect x="95" y="30" width="10" height="50" rx="4" fill="#e8f55e" opacity="0.8" transform="rotate(8 100 55)"/>
+      <text x="80" y="108" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">3 fingers spread</text>`,
+  X: `<rect x="74" y="35" width="12" height="35" rx="4" fill="#e8f55e" opacity="0.8"/>
+      <rect x="62" y="68" width="36" height="10" rx="4" fill="#e8f55e" opacity="0.4"/>
+      <text x="80" y="102" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">hooked index</text>`,
+  Y: `<rect x="55" y="50" width="14" height="40" rx="5" fill="#e8f55e" opacity="0.8" transform="rotate(-20 62 70)"/>
+      <rect x="90" y="30" width="12" height="50" rx="4" fill="#e8f55e" opacity="0.8"/>
+      <text x="80" y="108" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">thumb + pinky</text>`,
+  Z: `<path d="M 55 40 L 105 40 L 55 95 L 105 95" fill="none" stroke="#e8f55e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="80" y="120" text-anchor="middle" fill="#888" font-size="10" font-family="Syne">Z motion</text>`,
+};
+
+let currentIdx = 0;
+let quizIdx = 0;
+let quizOrder = [];
+let quizCorrect = 0;
+let quizAnswered = false;
+
+// Build alphabet grid
+const grid = document.getElementById('alpha-grid');
+LETTERS.forEach((l, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'alpha-btn';
+  btn.textContent = l;
+  btn.id = `alpha-${l}`;
+  btn.onclick = () => { currentIdx = i; renderLearn(); };
+  grid.appendChild(btn);
+});
+
+function renderLearn() {
+  const l = LETTERS[currentIdx];
+  document.getElementById('learn-letter').textContent = l;
+  document.getElementById('hand-svg').innerHTML = handShapes[l] || '';
+  document.getElementById('btn-prev').disabled = currentIdx === 0;
+  document.getElementById('btn-next').disabled = currentIdx === LETTERS.length - 1;
+  document.querySelectorAll('.alpha-btn').forEach(b => b.classList.remove('active-letter'));
+  const ab = document.getElementById(`alpha-${l}`);
+  if (ab) ab.classList.add('active-letter');
+  document.getElementById('ai-response').innerHTML = `Click <strong style="color:var(--accent)">Ask AI</strong> to learn about the sign for <strong style="color:var(--accent)">${l}</strong>.`;
+}
+
+function nextLetter() { if (currentIdx < 25) { currentIdx++; renderLearn(); } }
+function prevLetter() { if (currentIdx > 0) { currentIdx--; renderLearn(); } }
+
+async function callClaude(prompt) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      messages: [{ role: 'user', content: prompt }],
+      system: `You are SignLearn AI — a warm, encouraging sign language tutor. You teach American Sign Language (ASL) to hearing people AND help differently-abled users understand sign language so they can communicate better. Keep responses concise (3-5 sentences), practical, and encouraging. Use plain language. No markdown headers.`
+    })
+  });
+  const data = await res.json();
+  return data.content?.[0]?.text || 'Sorry, I could not get a response. Please try again.';
+}
+
+async function explainCurrent() {
+  const l = LETTERS[currentIdx];
+  const el = document.getElementById('ai-response');
+  el.className = 'ai-response loading';
+  el.textContent = `Learning about the sign for "${l}"...`;
+  const resp = await callClaude(`Explain the ASL sign for the letter "${l}". Describe exactly how to form your hand, what it looks like, and give one easy memory tip to remember it. Keep it to 3-4 sentences.`);
+  el.className = 'ai-response';
+  el.textContent = resp;
+}
+
+async function askCustom() {
+  const q = document.getElementById('ai-question').value.trim();
+  if (!q) return;
+  const el = document.getElementById('ai-response');
+  el.className = 'ai-response loading';
+  el.textContent = 'Thinking...';
+  const resp = await callClaude(q);
+  el.className = 'ai-response';
+  el.textContent = resp;
+  document.getElementById('ai-question').value = '';
+}
+
+// PRACTICE
+function renderWord() {
+  const word = document.getElementById('practice-word').value.toUpperCase().replace(/[^A-Z ]/g, '');
+  const row = document.getElementById('signs-row');
+  if (!word.trim()) {
+    row.innerHTML = '<span class="signs-empty">Your signs will appear here...</span>';
+    return;
+  }
+  row.innerHTML = '';
+  word.split('').forEach(ch => {
+    if (ch === ' ') {
+      const sp = document.createElement('div');
+      sp.style.width = '20px';
+      row.appendChild(sp);
+      return;
+    }
+    if (!LETTERS.includes(ch)) return;
+    const bubble = document.createElement('div');
+    bubble.className = 'sign-bubble';
+    bubble.innerHTML = `<div class="sign-bubble-letter">${ch}</div><div class="sign-bubble-char">${ch}</div>`;
+    row.appendChild(bubble);
+  });
+}
+
+async function explainWord() {
+  const word = document.getElementById('practice-word').value.trim();
+  if (!word) return;
+  const el = document.getElementById('practice-ai');
+  el.style.color = 'var(--muted)';
+  el.style.fontStyle = 'italic';
+  el.textContent = `Getting tips for signing "${word}"...`;
+  const resp = await callClaude(`Give me practical tips on how to sign the word "${word}" in ASL. Include finger spelling guidance and any common signs used for this word. Keep it under 4 sentences, friendly and practical.`);
+  el.style.color = 'var(--text)';
+  el.style.fontStyle = 'normal';
+  el.textContent = resp;
+}
+
+// QUIZ
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function resetQuiz() {
+  quizOrder = shuffleArray(LETTERS);
+  quizIdx = 0;
+  quizCorrect = 0;
+  quizAnswered = false;
+  document.getElementById('quiz-correct').textContent = '0';
+  document.getElementById('quiz-num').textContent = '1';
+  document.getElementById('quiz-progress').style.width = '0%';
+  document.getElementById('btn-next-q').style.display = 'none';
+  document.getElementById('quiz-feedback').className = 'quiz-feedback';
+  renderQuiz();
+}
+
+function renderQuiz() {
+  if (quizIdx >= quizOrder.length) {
+    document.getElementById('quiz-letter-display').textContent = '🎉';
+    document.getElementById('quiz-hint').textContent = `You finished! Score: ${quizCorrect} / 26`;
+    document.getElementById('quiz-options').innerHTML = '';
+    document.getElementById('btn-next-q').style.display = 'none';
+    return;
+  }
+  quizAnswered = false;
+  const correct = quizOrder[quizIdx];
+  document.getElementById('quiz-letter-display').textContent = correct;
+  document.getElementById('quiz-num').textContent = quizIdx + 1;
+  document.getElementById('quiz-progress').style.width = `${(quizIdx / 26) * 100}%`;
+  document.getElementById('quiz-feedback').className = 'quiz-feedback';
+  document.getElementById('btn-next-q').style.display = 'none';
+
+  // Generate options
+  const wrong = shuffleArray(LETTERS.filter(l => l !== correct)).slice(0, 3);
+  const options = shuffleArray([correct, ...wrong]);
+
+  const optContainer = document.getElementById('quiz-options');
+  optContainer.innerHTML = '';
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = opt;
+    btn.onclick = () => answerQuiz(opt, correct, btn);
+    optContainer.appendChild(btn);
+  });
+}
+
+async function answerQuiz(chosen, correct, btn) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+
+  document.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('quiz-feedback');
+  if (chosen === correct) {
+    btn.classList.add('correct');
+    quizCorrect++;
+    document.getElementById('quiz-correct').textContent = quizCorrect;
+    fb.className = 'quiz-feedback show good';
+    fb.textContent = `✓ Correct! "${correct}" is right. Keep going!`;
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.quiz-opt').forEach(b => {
+      if (b.textContent === correct) b.classList.add('correct');
+    });
+    fb.className = 'quiz-feedback show bad';
+    fb.textContent = `✗ Not quite — the answer was "${correct}". You'll remember it next time!`;
+  }
+
+  document.getElementById('btn-next-q').style.display = 'inline-block';
+}
+
+function nextQuestion() {
+  quizIdx++;
+  renderQuiz();
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById(`panel-${name}`).classList.add('active');
+}
+
+// Init
+renderLearn();
+resetQuiz();
+</script>
+</body>
+</html>
