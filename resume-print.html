@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bhuvana Kruthi Patti — Resume</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    color: #0e0e0e;
+    background: #fff;
+    padding: 48px 52px;
+    max-width: 800px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+
+  /* HEADER */
+  .header {
+    border-bottom: 2px solid #0e0e0e;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+  .name em {
+    font-style: italic;
+    color: #c84b2f;
+  }
+  .contact-block {
+    text-align: right;
+    font-size: 10px;
+    color: #555;
+    line-height: 1.8;
+  }
+  .college {
+    font-size: 11px;
+    font-weight: 600;
+    color: #0e0e0e;
+    margin-top: 4px;
+    letter-spacing: 0.01em;
+  }
+
+  /* SECTION */
+  .section { margin-bottom: 16px; }
+
+  .section-label {
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #c84b2f;
+    border-bottom: 0.5px solid #ddd;
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+  }
+
+  /* PROJECTS */
+  .project { margin-bottom: 10px; }
+  .project-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .project-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 14px;
+    letter-spacing: -0.2px;
+  }
+  .project-stack {
+    font-size: 9px;
+    color: #888;
+    font-style: italic;
+  }
+  .project-desc {
+    font-size: 10.5px;
+    color: #333;
+    margin-top: 3px;
+    line-height: 1.6;
+  }
+  .badges {
+    margin-top: 4px;
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #c84b2f;
+    border: 0.8px solid #c84b2f;
+    padding: 1px 6px;
+  }
+
+  /* ROLES */
+  .role { 
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1rem;
+    margin-bottom: 8px;
+    align-items: start;
+  }
+  .role-title {
+    font-weight: 600;
+    font-size: 11px;
+  }
+  .role-desc {
+    font-size: 10px;
+    color: #555;
+    margin-top: 2px;
+    line-height: 1.5;
+  }
+  .role-period {
+    font-size: 9.5px;
+    color: #888;
+    white-space: nowrap;
+    padding-top: 1px;
+  }
+
+  /* SKILLS */
+  .skills-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .skill {
+    font-size: 10px;
+    font-weight: 500;
+    color: #333;
+    background: #f5f2eb;
+    border: 0.5px solid #ddd;
+    padding: 3px 9px;
+  }
+
+  /* EDU */
+  .edu {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .edu-name {
+    font-weight: 600;
+    font-size: 11.5px;
+  }
+  .edu-sub {
+    font-size: 10px;
+    color: #555;
+    margin-top: 2px;
+  }
+  .edu-period {
+    font-size: 10px;
+    color: #888;
+  }
+
+  /* PRINT */
+  @media print {
+    body { padding: 32px 40px; }
+    @page { margin: 0; size: A4; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="name">Bhuvana Kruthi <em>Patti</em></div>
+      <div class="college">Visvesvaraya National Institute of Technology, Nagpur</div>
+      <div style="font-size:10px;color:#888;margin-top:2px;">B.Tech Electronics Engineering · Rising 3rd Year</div>
+    </div>
+    <div class="contact-block">
+      pattibhuvanakruthi@gmail.com<br>
+      +91 81069 77440<br>
+      Nagpur, Maharashtra<br>
+      kye-git-hub.github.io/-portfolio
+    </div>
+  </div>
+</div>
+
+<!-- PROJECTS -->
+<div class="section">
+  <div class="section-label">Projects</div>
+
+  <div class="project">
+    <div class="project-header">
+      <span class="project-name">Voice to Sign Language Converter</span>
+      <span class="project-stack">Python · HTML · CSS · JavaScript · Web Speech API</span>
+    </div>
+    <div class="project-desc">
+      Built an accessibility tool that converts spoken words into sign language animations in real time, using an AI-assisted voice-to-text pipeline with animated character output. Self-initiated after identifying the gap between expensive professional ASL tools and what's openly accessible. Vibe-coded end-to-end using AI in VS Code.
+    </div>
+    <div class="badges">
+      <span class="badge">Accessibility</span>
+      <span class="badge">AI-assisted dev</span>
+      <span class="badge">Self-initiated</span>
+    </div>
+  </div>
+
+  <div class="project" style="margin-top:10px;">
+    <div class="project-header">
+      <span class="project-name">Gunners Live Today</span>
+      <span class="project-stack">HTML · CSS · JavaScript · Live sports data</span>
+    </div>
+    <div class="project-desc">
+      Designed and built a real-time Arsenal FC match tracker with live score integration, premium red-and-white visual identity, and dynamic player imagery. Built solo with AI-assisted development — driven by genuine product taste and shipped as a working prototype.
+    </div>
+    <div class="badges">
+      <span class="badge">Product design</span>
+      <span class="badge">Live data</span>
+      <span class="badge">AI-assisted dev</span>
+    </div>
+  </div>
+</div>
+
+<!-- LEADERSHIP -->
+<div class="section">
+  <div class="section-label">Leadership & Community</div>
+
+  <div class="role">
+    <div>
+      <div class="role-title">Head of Publicity — Samvad (Debate Club), VNIT Nagpur</div>
+      <div class="role-desc">Leading all outreach, content, and communications for VNIT's debate club. Managing brand presence, event promotion, and audience growth across channels.</div>
+    </div>
+    <div class="role-period">2024 – Present</div>
+  </div>
+
+  <div class="role">
+    <div>
+      <div class="role-title">Core Organiser — AXIS Tech Fest, VNIT Nagpur</div>
+      <div class="role-desc">Key organiser for VNIT's annual tech fest. Managed high-stakes events including "Junior Scientist." Coordinated cross-functional teams across logistics, design, and execution.</div>
+    </div>
+    <div class="role-period">2024 – Present</div>
+  </div>
+
+  <div class="role">
+    <div>
+      <div class="role-title">Member — Club Tesla (Robowars) & Design Innovation Club, VNIT Nagpur</div>
+      <div class="role-desc">Active contributor to robotics and hardware projects. Exploring design-led engineering in the Design & Innovation Club.</div>
+    </div>
+    <div class="role-period">2024 – Present</div>
+  </div>
+
+  <div class="role">
+    <div>
+      <div class="role-title">Top 5 Campus Ambassador — VNIT Nagpur</div>
+      <div class="role-desc">Ranked top 5 (top 1%) across VNIT in first year. Recognised for exceptional networking, communication, and on-ground outreach.</div>
+    </div>
+    <div class="role-period">2024</div>
+  </div>
+</div>
+
+<!-- EDUCATION -->
+<div class="section">
+  <div class="section-label">Education</div>
+  <div class="edu">
+    <div>
+      <div class="edu-name">Visvesvaraya National Institute of Technology (VNIT), Nagpur</div>
+      <div class="edu-sub">B.Tech, Electronics Engineering</div>
+    </div>
+    <div class="edu-period">Aug 2024 – Present</div>
+  </div>
+</div>
+
+<!-- SKILLS -->
+<div class="section">
+  <div class="section-label">Skills</div>
+  <div class="skills-row">
+    <span class="skill">Python</span>
+    <span class="skill">C / C++</span>
+    <span class="skill">HTML · CSS · JS</span>
+    <span class="skill">Arduino</span>
+    <span class="skill">AI-assisted development</span>
+    <span class="skill">Prompt engineering</span>
+    <span class="skill">Web development</span>
+    <span class="skill">Public speaking</span>
+    <span class="skill">Content strategy</span>
+    <span class="skill">Social media strategy</span>
+  </div>
+</div>
+
+</body>
+</html>
